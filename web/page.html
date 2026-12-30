@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" translate="no" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<title>DunneTurnstile</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/tokens.css">
+<link rel="stylesheet" href="/web/style.css">
+<script src="/web/look.js"></script>
+<script src="/web/page.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the claims</a>
+<header class="band">
+  <span class="lockup"><b>DunneTurnstile</b><span aria-label="by DunneCorp">BY DUNNECORP</span></span>
+  <div class="controls" role="group" aria-label="Appearance">
+    <label>Text size <select id="text-size"><option value="standard">Standard</option><option value="large">Large</option><option value="larger">Larger</option></select></label>
+    <label>Look <select id="look"><option value="system">System</option><option value="day">Day</option><option value="night">Night</option></select></label>
+    <label>Contrast <select id="contrast"><option value="system">System</option><option value="standard">Standard</option><option value="more">More</option></select></label>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <h1 id="title">Whose turn is it?</h1>
+  <div id="problem" class="card" role="alert" hidden><b id="problem-title"></b><p id="problem-text"></p>
+    <form id="token-form" hidden><label for="token">Code</label><input id="token" class="field" inputmode="numeric" autocomplete="off" maxlength="20" required><div class="actions"><button class="main">Add this browser</button></div></form>
+  </div>
+  <div id="state" hidden>
+    <dl class="gauges">
+      <div class="card"><dt id="cpu-name">Cores</dt><dd><span id="cpu"></span><span class="meter" id="cpu-meter" role="meter" aria-labelledby="cpu-name" aria-valuemin="0"><i></i></span><small id="cpu-note"></small></dd></div>
+      <div class="card"><dt id="ram-name">RAM</dt><dd><span id="ram"></span><span class="meter" id="ram-meter" role="meter" aria-labelledby="ram-name" aria-valuemin="0"><i></i></span><small id="ram-note"></small></dd></div>
+      <div class="card" id="gpu-card" hidden><dt id="gpu-name">GPU</dt><dd><span id="gpu"></span><span class="meter" id="gpu-meter" role="meter" aria-labelledby="gpu-name" aria-valuemin="0"><i></i></span><small id="gpu-note"></small></dd></div>
+    </dl>
+    <p id="policy" class="muted" hidden></p>
+    <p id="locked" class="muted" hidden></p>
+    <div id="notes"></div>
+    <p id="did" class="did" role="status"></p>
+    <h2>In use</h2>
+    <div class="card"><ol id="active"></ol></div>
+    <h2>Waiting</h2>
+    <div class="card"><ol id="waiting"></ol></div>
+    <section id="devices" hidden>
+      <h2>Other devices</h2>
+      <p class="muted">Let another device of yours take turns here, such as an iPad that uses this computer’s Ollama.</p>
+      <p><label><input id="pair-owner" type="checkbox"> It may use my controls too: stop, start and move jobs, and add devices</label></p>
+      <div class="actions"><button class="main" id="pair" type="button">Add a device</button></div>
+      <div role="status"><p id="pair-code" class="code" hidden></p><p id="pair-text"></p><p id="pair-join" class="field mono" hidden></p></div>
+      <h3>Devices that may take turns here</h3>
+      <div class="card"><ul id="device-list"></ul></div>
+      <p class="muted">This computer’s certificate, which a device sees when it is added: <span id="fingerprint" class="mono"></span></p>
+      <div id="refused-box" hidden>
+        <h3>Turned away lately</h3>
+        <div class="card"><ul id="refused-list"></ul></div>
+      </div>
+    </section>
+    <section id="teach" hidden>
+      <h2>Tell your sessions</h2>
+      <p class="muted">Put this line where your AI sessions read their instructions, such as <code>CLAUDE.md</code> or <code>AGENTS.md</code>.</p>
+      <p class="field" id="line"></p>
+      <div class="actions"><button class="main" id="copy" type="button">Copy the line</button><a id="prompt-link" href="/prompt">Read the full instructions</a><span id="copied" role="status"></span></div>
+    </section>
+  </div>
+  <dialog id="ask" aria-labelledby="ask-title"><form id="ask-form">
+    <h2 id="ask-title"></h2><p><b id="ask-who"></b></p><p id="ask-text"></p>
+    <p id="ask-note-field"><label for="ask-note">Reason, for the session (optional)</label><input id="ask-note" class="field" maxlength="200" autocomplete="off"></p>
+    <div class="actions"><button class="main" id="ask-yes"></button><button class="quiet" id="ask-no" type="button">Cancel</button></div>
+  </form></dialog>
+  <p class="sr" id="news" role="status"></p>
+  <footer id="about"></footer>
+</main>
+<noscript><p>This page needs JavaScript. <code>dunneturnstile status</code> shows the same in a terminal.</p></noscript>
+</body>
+</html>

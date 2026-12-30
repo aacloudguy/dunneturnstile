@@ -1,0 +1,103 @@
+# Builds the downloads and tries each on a fresh computer. On a version tag it then makes a DRAFT release with the
+# Windows and Linux files; tools/release/mac.sh --attach adds the Mac one, which only a Mac with the certificate can sign.
+name: release
+on:
+  push:
+    tags: ["v*"]
+    branches: ["try/**"] # to try the downloads without a release
+  pull_request:
+    paths: ["packaging/**", "tools/release/**", "install.*", ".github/workflows/release.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          # Not the merge commit that GitHub makes for a pull request: it carries its author's address.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - id: version
+        run: |
+          version=$(sed -nE 's/^## ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CHANGELOG.md | head -1)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then echo "The tag isn't v$version"; exit 1; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - run: tools/release/check-public.sh
+      - run: go test ./...
+      - name: Known flaws in what goes into the programs
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis
+      - run: packaging/build.sh "${{ steps.version.outputs.version }}" dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: downloads
+          path: dist/*
+          if-no-files-found: error
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, file: windows-x64-setup.exe }
+          - { os: ubuntu-latest, file: linux-x64.tar.gz }
+          - { os: ubuntu-24.04-arm, file: linux-arm64.tar.gz }
+          - { os: macos-latest, file: macos-universal.dmg }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      FILE: dist/DunneTurnstile-${{ needs.build.outputs.version }}-${{ matrix.file }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: runner.os != 'macOS'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: downloads
+          path: dist
+      - if: runner.os == 'macOS'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Build an unsigned Mac download
+        if: runner.os == 'macOS'
+        run: packaging/macos/build.sh "$VERSION" dist
+      - name: Let Linux run services for this account
+        if: runner.os == 'Linux'
+        run: |
+          sudo loginctl enable-linger "$USER"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
+          for _ in $(seq 20); do XDG_RUNTIME_DIR=/run/user/$(id -u) systemctl --user show-environment >/dev/null 2>&1 && break; sleep 0.5; done
+      - if: runner.os != 'Windows'
+        run: packaging/try.sh "$FILE" "$VERSION"
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: .\packaging\try.ps1 -Setup (Resolve-Path $env:FILE) -Version $env:VERSION -Rounds ${{ github.ref_type == 'tag' && 2 || 8 }}
+  draft:
+    needs: [build, try]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: downloads
+          path: dist
+      - run: |
+          cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "DunneTurnstile ${GITHUB_REF_NAME#v}" --notes "How to install it, and what is new: see the README and CHANGELOG." *
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

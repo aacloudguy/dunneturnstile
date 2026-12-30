@@ -1,0 +1,27 @@
+# Tries the signed Mac download of a draft release on a fresh Mac, as a downloaded file.
+name: try-mac
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: "Such as 0.1.0", required: true }
+permissions:
+  contents: write # drafts are shown only to those who may write
+jobs:
+  try:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: gh release download "v$VERSION" -D dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: cd dist && shasum -a 256 -c SHA256SUMS
+      - run: |
+          file="dist/DunneTurnstile-$VERSION-macos-universal.dmg"
+          xattr -w com.apple.quarantine "0081;00000000;Safari;" "$file"
+          spctl -a -t open --context context:primary-signature -v "$file"
+          packaging/try.sh "$file" "$VERSION"
