@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+
+- Help and the documents say when an address is `http://` (on the computer itself) and when `https://` (from every other
+  device), and that a browser keeps your controls once you opened the page with them.
+- The line for the sessions of another computer, on the status page there, also works in PowerShell.
+
 ## 0.2.2
 
 - **Add a device** asks what you want to add: a Mac, a Windows or Linux computer, an app or a browser. It then shows the steps

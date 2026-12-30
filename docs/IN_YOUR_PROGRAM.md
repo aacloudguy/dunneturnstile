@@ -152,7 +152,7 @@ then, or after 2 minutes in any case: a model that must be loaded again costs ev
 | 400 from `/claim` | It can never be granted as asked. Tell the user why (`error`). |
 | No answer from a service that was there | Try again for about a minute before you treat it as gone. |
 
-Two traps:
+Three traps:
 
 - **Time limits.** Time in line must not count towards the time-out of a call, or towards an estimate.
 - **A claim inside a claim.** If the program was itself started with `dunneturnstile run`, `DUNNETURNSTILE_CLAIMS`

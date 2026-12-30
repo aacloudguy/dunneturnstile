@@ -55,11 +55,13 @@
 
   <section id="controls">
     <h2>Stop, start or move jobs</h2>
-    <p>The plain address of the status page is for looking only. Your controls, and <b>Add a device</b>, appear when you open the page in one of these ways, on the computer itself:</p>
+    <p>At first the status page is for looking only. Your controls, and <b>Add a device</b>, appear when you open the page in one of these ways, on the computer itself:</p>
     <ul>
       <li>On Windows, click the DunneTurnstile icon beside the clock and choose <b>Open the status page</b>. The icon may be behind the small arrow there.</li>
       <li>On any system, run <code>dunneturnstile open</code>.</li>
     </ul>
+    <p>That browser then keeps your controls, also at the plain address.</p>
+    <p>On the computer itself the address starts with <code>http://127.0.0.1</code>. That is right: nothing goes over the network. Other devices must use <code>https://</code> and this computer’s address.</p>
   </section>
 
   <section id="computer">

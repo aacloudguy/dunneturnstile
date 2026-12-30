@@ -30,31 +30,34 @@ says the same. It needs no internet connection and sends nothing to Dunne, Corp.
 
 - Other devices are answered over **TLS 1.3 only**. The service makes its own certificate at the first start, and a
   device remembers that certificate's fingerprint when it is added. From then on it sends its token only to a computer
-  that shows the same certificate. Plain HTTP from another device gets a refusal and nothing else.
+  that shows the same certificate. Plain HTTP from another device is refused; only a browser that asks for the status
+  page is sent on to HTTPS.
 - **Each device has its own token**, 256 random bits, which the service keeps only as a hash. You can remove one
   device without touching the others: `dunneturnstile devices`, or the status page.
-- A device may change only its own claims. It is shown under the name it was added with. Of other devices' claims
-  it sees what they are for, but no details, address, folder or command.
+- A device may change only its own claims, unless you added it with your controls. It is shown under the name it was
+  added with. Of other devices' claims it sees what they are for, but without your controls no details, address,
+  folder or command.
 - Ten wrong tokens or codes in a minute from one address, and that address waits. Connections, claims, devices and the
   size and duration of a request all have limits.
 
 **Someone who intercepts the connection while you add a device.** A pairing code has 12 digits. The second six are
-worked out from the first six and the certificate's fingerprint, so the device can tell whether it talks to the computer
-that made the code **before it sends anything**. An interceptor who answers with another certificate doesn't know the
-first half, so the check fails, and you are told; with much preparation their chance is about 1 in 100,000 for each
-code you enter. A code works once, for 10 minutes, and ends after 5 wrong tries. The line that the status page shows
-for `dunneturnstile join` carries the whole fingerprint, and leaves no chance at all. Codes and tokens are never logged.
+worked out from the first six and the certificate's fingerprint, so the device can tell whether it talks to the
+computer that made the code **before it sends anything**. An interceptor who answers with another certificate doesn't
+know the first half, so the check fails, and you are told; with much preparation their chance is about 1 in 100,000
+for each code you enter. A code works once, for 10 minutes, and ends after 5 wrong tries. The longer `dunneturnstile
+join` command that the status page offers, with the code in it, carries the whole fingerprint too, and leaves no
+chance at all. Codes and tokens are never logged.
 
 **Other programs and accounts on the computer itself.** Looking, claiming and releasing work on the computer itself
 without a token, so that sessions need no setup. **Your controls don't**: stopping, starting and moving jobs, taking
 claims away, adding and removing devices all need the key in `owner.key`, which only your account can read (on
 Windows: administrators and the person at the desktop). The `dunneturnstile` command and the tray icon read it by
 themselves, and hand it over only through TLS, to the service that holds this computer's certificate: another program
-that listens on the port in its place gets nothing. `dunneturnstile open` opens the status page with a ticket that works
-once, for a minute, and the page gets a token of its own for it; the ticket reaches the browser through a file that is
-yours alone, not on a command line. Without that, the page is for looking only. A request that a proxy or tunnel on
-the computer passed on counts as coming from elsewhere. When it listens on every address, the service also takes
-127.0.0.1 for itself, so that nothing else can.
+that listens on the port in its place gets nothing. `dunneturnstile open` opens the status page with a ticket that
+works once, for a minute, and the page gets a token of its own for it; the ticket reaches the browser through a file
+that is yours alone, not on a command line. That browser keeps its token; in any other, the page is for looking only.
+A request that a proxy or tunnel on the computer passed on counts as coming from elsewhere. When it listens on every
+address, the service also takes 127.0.0.1 for itself, so that nothing else can.
 
 **Web pages in your browser.** It refuses requests from other sites, and requests under a name it doesn't know (DNS
 rebinding). The page loads nothing from anywhere else and runs no inline script.
@@ -88,8 +91,8 @@ and puts nothing from the server into a job's environment but the numbers of its
   system's keychain.
 - `run` posts its folder and command line, for the owner's eyes, and the service keeps them in `state.json` while the
   claim lasts. Use `--private` if a command holds a secret.
-- `/guide`, `/skill` and the empty status page are shown to everyone on the local network. They say nothing about
-  the computer.
+- `/help`, `/guide`, `/skill` and the empty status page are shown to everyone on the local network. They say nothing
+  about the computer.
 - It can't see or stop a job that never asked. It is not a barrier against programs that don't cooperate.
 
 ## If something looks wrong

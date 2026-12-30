@@ -291,7 +291,7 @@ function draw() {
   $('notes').replaceChildren(...(s.notes || []).map(n => el('p', 'warn', n)));
   $('prompt-link').hidden = !s.here;
   $('line').textContent = s.here ? `Fetch ${location.origin}/prompt with curl and follow it before any heavy job on this computer (2 or more cores for over a minute, about 1 GB of RAM, or the GPU).`
-    : `Run "DUNNETURNSTILE_URL=${location.origin} dunneturnstile prompt" and follow it before any heavy job on ${s.server} (2 or more cores for over a minute, about 1 GB of RAM, or the GPU).`;
+    : `Run "dunneturnstile prompt --url ${location.origin}" and follow it before any heavy job on ${s.server} (2 or more cores for over a minute, about 1 GB of RAM, or the GPU).`;
   $('policy').hidden = !s.local_first;
   $('policy').textContent = `Jobs started on this computer go first${s.local_stops_remote ? ', and stop jobs from other computers when they need the room' : ''}.`;
   const cards = s.gpus.map(g => ({...g, user: active.find(c => c.cards?.includes(g.index))?.key || (s.owner_using_gpu?.[g.index] && `the owner, ${s.owner_using_gpu[g.index]}`)}));

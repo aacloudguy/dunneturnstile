@@ -30,10 +30,12 @@ On a Mac and on Windows it asks whether other devices on your home network may t
 On Windows, open a new terminal after installing: those that were open don't know the `dunneturnstile` command yet. On a Mac and on Linux
 it is in `~/.local/bin`. If the command is not found, see **Help** on the status page.
 
-The installer opens the status page. `dunneturnstile open`, or the Windows tray icon, opens it with your controls; the
-plain address, http://127.0.0.1:7790, is for looking only. The page has a line to put where your sessions read their instructions,
-such as `CLAUDE.md` or `AGENTS.md`. It sends them to `/prompt`, which holds the rules, with this
-computer's own limits filled in.
+On a Mac and on Windows the installer opens the status page. `dunneturnstile open`, or the Windows tray icon, opens it
+with your controls, and that browser then keeps them; in any other, the plain address, http://127.0.0.1:7790, is for
+looking only. That address is for this computer itself; other devices use `https://`, see
+[below](#sharing-on-a-network). The page has a line to put where your sessions read their instructions, such as
+`CLAUDE.md` or `AGENTS.md`. It sends them to `/prompt`, which holds the rules, with this computer's own limits filled
+in.
 
 **To update**, download the new version and install it the same way; claims and settings survive. **To remove it**, open the Mac
 installer again and choose **Remove**; on Windows use Settings → Apps; on Linux run `./install.sh --uninstall`. Your settings
@@ -70,18 +72,18 @@ lists everything.
 
 On the status page (opened with `dunneturnstile open`), in the Windows tray or with `dunneturnstile owner`, you can:
 
-- **move** a waiting job up, down or to the front;
+- **move** a waiting job up, down or to the front (in the tray only to the front);
 - **start** a waiting job now, beside whatever is running;
-- **stop** a running job;
+- **stop** a running job, if it was started with `run` or its session runs `watch`;
 - **take a claim away** without stopping the job.
 
 To help you choose, sessions post what a job is for, what waits for it, and what a stop would lose. Every
-session your decision touches is told, with your reason. One you stop gets exit code 5, and its rules say
+session your decision touches is told, with your reason if you gave one. One you stop gets exit code 5, and its rules say
 that this is a decision to report, not a failure to retry.
 
-These controls need a key that only your account can read, `owner.key` in the settings folder. The command and the tray
-icon find it by themselves, so you never handle it. Sessions and other programs on the computer can look, claim and
-release without it, but not decide for you.
+These controls need a key that only your account can read (on Windows, administrators can too), `owner.key` in the
+settings folder. The command and the tray icon find it by themselves, so you never handle it. Sessions and other
+programs on the computer can look, claim and release without it, but not decide for you.
 
 ## How turns are decided
 
@@ -116,7 +118,7 @@ To replace the rules for the sessions, put your own `prompt.md` in the same fold
 
 ## In your own program
 
-An app that does heavy work itself can take turns over HTTP:
+An app that does heavy work itself can take turns through the service's web API:
 [docs/IN_YOUR_PROGRAM.md](docs/IN_YOUR_PROGRAM.md), which the service also shows at `/guide`. If a computer asks for a token the app doesn't have, the app should
 stop and ask for a code, never go ahead without a turn.
 
@@ -152,9 +154,10 @@ as an iPad that uses this computer's Ollama:
    - **A browser**: open `https://192.0.2.10:7790`. It warns that it can't check the certificate; see
      [SECURITY.md](SECURITY.md) before you go on. Then enter the code.
 
-Other devices are answered over HTTPS only, and only from your local network. Each has its own token, which it gets with the
-code and which nobody types. `dunneturnstile devices`, or the status page, lists them and removes one: its token stops
-working at once and its claims are taken away. A device can change only its own claims.
+On this computer itself the address is `http://127.0.0.1:7790`. Other devices are answered over HTTPS only, and only
+from your local network. Each has its own token, which it gets with the code and which nobody types. `dunneturnstile
+devices`, or the status page, lists them and removes one: its token stops working at once and its claims are taken
+away. A device can change only its own claims.
 
 To let in a device that is not on the same network, such as one on a VPN, add its address or range to `allow_from` in
 `config.json`: `"allow_from": ["100.64.0.0/10"]`.
@@ -174,7 +177,7 @@ The status page has these steps under **Help**, also for a device that was not a
 Version 0.2 changed how other devices connect. `token`, `owner_token` and `allow_open_lan` in `config.json` no longer
 do anything and can be deleted. Add every other device again with a code, update apps that take turns (the
 [skill](skills/add-dunneturnstile/SKILL.md) does that), and where your sessions' instructions say
-`curl http://192.0.2.10:7790/prompt`, write `DUNNETURNSTILE_URL=https://192.0.2.10:7790 dunneturnstile prompt`.
+`curl http://192.0.2.10:7790/prompt`, write `dunneturnstile prompt --url https://192.0.2.10:7790`.
 Nothing changes for sessions on the computer itself.
 
 ### Your own jobs first
