@@ -944,7 +944,7 @@ func (s *Server) guard(h http.Handler) http.Handler {
 			}
 		}
 		here, ip, path := fromHere(r), peer(r), r.URL.Path
-		static := r.Method == "GET" && (path == "/" || path == "/guide" || path == "/skill" || strings.HasPrefix(path, "/web/"))
+		static := r.Method == "GET" && (path == "/" || path == "/help" || path == "/guide" || path == "/skill" || strings.HasPrefix(path, "/web/"))
 		open := static || (here && r.Method == "GET" && path == "/prompt")
 		if !here && r.TLS == nil {
 			// An app from before 0.2 must stop and ask, as it does for a 401, and never go ahead without a turn.
@@ -1020,6 +1020,10 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		page(w)
 		http.ServeFileFS(w, r, webFiles, "web/page.html")
+	})
+	mux.HandleFunc("GET /help", func(w http.ResponseWriter, r *http.Request) {
+		page(w)
+		http.ServeFileFS(w, r, webFiles, "web/help.html")
 	})
 	files, _ := fs.Sub(webFiles, "web")
 	static := http.StripPrefix("/web/", http.FileServerFS(files))

@@ -120,6 +120,9 @@ fi
 
 for _ in $(seq 25); do
   if "$bin" status 2>/dev/null; then
+    case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *)
+      echo "Your PATH lacks $HOME/.local/bin, so use the full path $bin, or see Help on the status page." ;;
+    esac
     echo "Installed. To open the status page with your controls: $bin open"
     echo "Without them it is at the address after \"listen\" in $data/config.json, normally http://127.0.0.1:7790"
     if [ "$lan" = on ]; then

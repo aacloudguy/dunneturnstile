@@ -54,7 +54,7 @@ func TestContrast(t *testing.T) {
 			check(ui, 3)
 		}
 	}
-	for _, f := range []string{"style.css", "page.html", "page.js"} {
+	for _, f := range []string{"style.css", "page.html", "help.html", "page.js", "look.js"} {
 		b, _ := webFiles.ReadFile("web/" + f)
 		if m := regexp.MustCompile(`#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3};|rgba?\(\d`).Find(b); m != nil {
 			t.Errorf("%s holds the colour %s; colours belong in tokens.css", f, m)

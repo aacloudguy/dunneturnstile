@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" translate="no" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<title>Help: DunneTurnstile</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/tokens.css">
+<link rel="stylesheet" href="/web/style.css">
+<script src="/web/look.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the help</a>
+<header class="band">
+  <span class="lockup"><b>DunneTurnstile</b><span aria-label="by DunneCorp">BY DUNNECORP</span></span>
+  <a href="/">Status page</a>
+  <div class="controls" role="group" aria-label="Appearance">
+    <label>Text size <select id="text-size"><option value="standard">Standard</option><option value="large">Large</option><option value="larger">Larger</option></select></label>
+    <label>Look <select id="look"><option value="system">System</option><option value="day">Day</option><option value="night">Night</option></select></label>
+    <label>Contrast <select id="contrast"><option value="system">System</option><option value="standard">Standard</option><option value="more">More</option></select></label>
+  </div>
+</header>
+<main id="main" class="help" tabindex="-1">
+  <h1>Help</h1>
+  <ul class="contents">
+    <li><a href="#command">The dunneturnstile command is not found</a></li>
+    <li><a href="#controls">Stop, start or move jobs</a></li>
+    <li><a href="#computer">Add another computer</a></li>
+    <li><a href="#device">Add an app, a tablet or a browser</a></li>
+    <li><a href="#connect">A device can’t connect</a></li>
+    <li><a href="#sessions">Tell your AI sessions</a></li>
+  </ul>
+
+  <section id="command">
+    <h2>The dunneturnstile command is not found</h2>
+    <h3>Windows</h3>
+    <p>First close the terminal and open a new one. A program that was open during the installation, such as an editor with a terminal in it, must be restarted too.</p>
+    <p>If that doesn’t help, use the full path. In PowerShell:</p>
+    <p class="field">&amp; "C:\Program Files\DunneTurnstile\dunneturnstile.exe" status</p>
+    <p>In Command Prompt and Git Bash, leave out the <code>&amp;</code> at the start.</p>
+    <p>To make the short name work, install the newest version again: from version 0.2.1 on, setup adds the command to PATH. Or do it by hand:</p>
+    <ol>
+      <li>Open Start, type <b>environment variables</b> and choose <b>Edit the system environment variables</b>.</li>
+      <li>Click <b>Environment Variables</b>. Under <b>System variables</b>, select <b>Path</b> and click <b>Edit</b>.</li>
+      <li>Click <b>New</b>, enter <code>C:\Program Files\DunneTurnstile</code> and click <b>OK</b> in each window.</li>
+      <li>Open a new terminal.</li>
+    </ol>
+    <h3>Mac and Linux</h3>
+    <p>The command is in <code>~/.local/bin</code>, which is not always in PATH. The full path always works:</p>
+    <p class="field">~/.local/bin/dunneturnstile status</p>
+    <p>To make the short name work, add this line to <code>~/.zprofile</code> on a Mac, or to <code>~/.profile</code> on Linux. Then open a new terminal; on Linux, log out and in again.</p>
+    <p class="field">export PATH="$HOME/.local/bin:$PATH"</p>
+  </section>
+
+  <section id="controls">
+    <h2>Stop, start or move jobs</h2>
+    <p>The plain address of the status page is for looking only. Your controls, and <b>Add a device</b>, appear when you open the page in one of these ways, on the computer itself:</p>
+    <ul>
+      <li>On Windows, click the DunneTurnstile icon beside the clock and choose <b>Open the status page</b>. The icon may be behind the small arrow there.</li>
+      <li>On any system, run <code>dunneturnstile open</code>.</li>
+    </ul>
+  </section>
+
+  <section id="computer">
+    <h2>Add another computer</h2>
+    <p>Do this if jobs on another computer use this one, for example a laptop that runs a model on this computer’s GPU. Both must be on the same local network.</p>
+    <ol>
+      <li><b>On this computer, allow other devices.</b> If you did not answer Yes to that during the installation, run setup again and choose <b>Yes</b>. On Linux, run <code>./install.sh --lan</code>.</li>
+      <li><b>On the other computer, install DunneTurnstile.</b> It needs the command. If nobody else uses that computer’s own cores or GPU, answer <b>No</b> to setup’s question.</li>
+      <li><b>On this computer, make a code.</b> Open the status page <a href="#controls">with your controls</a> and click <b>Add a device</b>. The code works once, for 10 minutes.</li>
+      <li><b>On the other computer, paste the line</b> that the status page shows below the code. It starts with <code>dunneturnstile join</code>. If the command is not found there, see <a href="#command">above</a>.</li>
+      <li><b>On the other computer, check it.</b> Put this computer’s address in place of 192.0.2.10:
+        <p class="field">dunneturnstile status --url https://192.0.2.10:7790</p></li>
+      <li><b>Tell the sessions there.</b> Put this line in their instructions, such as <code>CLAUDE.md</code>, with the same address:
+        <p class="field">Run "dunneturnstile prompt --url https://192.0.2.10:7790" and follow it before any heavy job on that computer.</p></li>
+    </ol>
+    <p>The other computer is then listed on this status page under <b>Other devices</b>, where you can also remove it.</p>
+    <p>To share out the other computer’s own cores and GPU as well, do the same steps with the two computers swapped. Each computer keeps its own line.</p>
+  </section>
+
+  <section id="device">
+    <h2>Add an app, a tablet or a browser</h2>
+    <ol>
+      <li>Allow other devices and make a code, as in steps 1 and 3 <a href="#computer">above</a>.</li>
+      <li><b>In an app that knows DunneTurnstile</b>, enter the code in the app.</li>
+      <li><b>In a browser on another device</b>, open the address that the status page shows below the code, with <code>https://</code> before it and <code>:7790</code> after it. The browser warns that it can’t check the certificate. Go on only if the address is right, then enter the code.</li>
+    </ol>
+    <p>Tick <b>It may use my controls too</b> before you make the code only if that device may stop and start jobs.</p>
+  </section>
+
+  <section id="connect">
+    <h2>A device can’t connect</h2>
+    <ul>
+      <li>On the other computer, run <code>dunneturnstile doctor 192.0.2.10</code>, with this computer’s address. It says what is wrong and what to do.</li>
+      <li>On this computer, look at the status page under <b>Turned away lately</b>. It says who was refused and why.</li>
+      <li>If nothing is listed there, the device did not get through at all. Check that both are on the same network, and that other devices are allowed (step 1 <a href="#computer">above</a>). On Linux, a firewall must let in TCP port 7790.</li>
+      <li>If the code no longer works, make a new one.</li>
+    </ul>
+  </section>
+
+  <section id="sessions">
+    <h2>Tell your AI sessions</h2>
+    <p>A session takes turns only if its instructions say so. The <a href="/">status page</a> has a line to copy, under <b>Tell your sessions</b>. Put it where your sessions read their instructions, such as <code>CLAUDE.md</code> or <code>AGENTS.md</code>.</p>
+    <p>If you write a program that does heavy work itself, see <a href="/guide">the guide for programs</a>.</p>
+  </section>
+</main>
+</body>
+</html>

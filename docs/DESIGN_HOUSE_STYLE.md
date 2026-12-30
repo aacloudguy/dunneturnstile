@@ -20,7 +20,7 @@ not part of this repository, so what the page depends on is restated here.
 
 ## Departures
 
-- **No splash, start page or navigation:** it is one page about one thing.
+- **No splash, start page or navigation:** it is one page about one thing. The help is a second page, linked from the band.
 - **No interface icons:** every control has a word.
 - **The appearance controls are plain system menus** in the band, so they work the same everywhere.
 - **No separate accessibility page.** The limits are listed in the documentation.

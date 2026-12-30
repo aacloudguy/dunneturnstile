@@ -33,6 +33,29 @@ $name = "DunneTurnstile"
 $target = Join-Path $env:ProgramFiles $name
 $data = Join-Path $env:ProgramData $name
 $run = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
+# Puts the folder of the command in a PATH, or takes it out. The other entries stay exactly as they are written, such as
+# %SystemRoot%\system32: [Environment]::SetEnvironmentVariable would write them out in full.
+function SetOnPath([Microsoft.Win32.RegistryKey]$key, [string]$folder, [bool]$wanted) {
+  $was = [string]$key.GetValue("Path", "", "DoNotExpandEnvironmentNames")
+  if (-not $was) { throw "PATH could not be read" }
+  $same = { [Environment]::ExpandEnvironmentVariables($_).Trim().Trim('"').TrimEnd("\") -eq $folder }
+  $entries = $was.Split(";")
+  $there = @($entries | Where-Object $same).Count -gt 0
+  if ($there -eq $wanted) { return $false }
+  if ($wanted) { $new = $was.TrimEnd(";") + ";" + $folder } else { $new = @($entries | Where-Object { -not (& $same) }) -join ";" }
+  $key.SetValue("Path", $new, $key.GetValueKind("Path"))
+  return $true
+}
+# Without PATH everything works by its full path, so a failure here is told but stops nothing.
+function UpdatePath([bool]$wanted) {
+  try {
+    $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("SYSTEM\CurrentControlSet\Control\Session Manager\Environment", $true)
+    try { $changed = SetOnPath $key $target $wanted } finally { $key.Close() }
+    # Removing a variable that doesn't exist changes nothing, but tells Explorer to read PATH again for new terminals.
+    if ($changed) { [Environment]::SetEnvironmentVariable("DUNNETURNSTILE_PATH_CHANGED", $null, "User") }
+    if ($changed -and $wanted) { Write-Host "Terminals that you open from now on know the command dunneturnstile." }
+  } catch { Write-Host "PATH was not changed: $_. The command works by its full path: $target\dunneturnstile.exe" -ForegroundColor Yellow }
+}
 function Check($what) { if ($LASTEXITCODE) { throw "$what failed ($LASTEXITCODE)" } }
 
 # Build before anything is stopped, so a failed build changes nothing.
@@ -71,6 +94,7 @@ if ($Uninstall) {
   if ($svc) { sc.exe delete $name | Out-Null; Check "Removing the service" }
   Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue
   Remove-ItemProperty $run -Name $name -ErrorAction SilentlyContinue
+  UpdatePath $false
   if (Test-Path $target) { Remove-Item $target -Recurse -Force }
   Write-Host "Removed. Your settings and the log are still in $data."
   exit
@@ -138,6 +162,7 @@ if (-not $ok) { throw "The service did not answer; see $data\dunneturnstile.log"
   exit 1
 }
 ClearOld
+UpdatePath $true
 if (-not $env:CI) { explorer.exe "$target\dunneturnstile-tray.exe" }   # through Explorer, so the icon runs without administrator rights
 if ($Open) { explorer.exe "http://127.0.0.1:$port" }   # for looking; the tray icon opens it with your controls
 Write-Host "Installed. Status page: http://127.0.0.1:$port  Settings: $config" -ForegroundColor Green

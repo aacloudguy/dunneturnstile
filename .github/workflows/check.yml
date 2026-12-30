@@ -58,6 +58,8 @@ jobs:
           $ErrorActionPreference = "Stop"
           function Need($ok, $what) { if (-not $ok) { Get-Content "$env:ProgramData\DunneTurnstile\dunneturnstile.log" -ErrorAction SilentlyContinue; throw $what } }
           $exe = "$env:ProgramFiles\DunneTurnstile\dunneturnstile.exe"
+          function MachinePath { (Get-Item "HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment").GetValue("Path", "", "DoNotExpandEnvironmentNames") }
+          $before = MachinePath
           .\install.ps1 -Lan; Need ($LASTEXITCODE -eq 0) "install"
           Need ((Get-CimInstance Win32_Service -Filter "Name='DunneTurnstile'").StartName -like "*LocalService") "the service should have few rights"
           Need (Get-NetFirewallRule -Name DunneTurnstile -ErrorAction SilentlyContinue) "firewall rule"
@@ -65,6 +67,7 @@ jobs:
           .\install.ps1; Need ($LASTEXITCODE -eq 0) "update"
           Need (-not (Get-NetFirewallRule -Name DunneTurnstile -ErrorAction SilentlyContinue)) "no firewall rule without -Lan"
           Need ((& $exe status | Out-String) -match "kept") "the claim should survive"
+          Need ((MachinePath) -eq ($before.TrimEnd(";") + ";$env:ProgramFiles\DunneTurnstile")) "the command should be in PATH, once"
           powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -From 192.0.2.10,192.0.2.11; Need ($LASTEXITCODE -eq 0) "update with -From"
           $who = (Get-NetFirewallRule -Name DunneTurnstile | Get-NetFirewallAddressFilter).RemoteAddress
           Need ((($who | Sort-Object) -join " ") -eq "192.0.2.10 192.0.2.11") "only those two, not $who"
@@ -72,4 +75,5 @@ jobs:
           .\install.ps1 -Uninstall
           Need (-not (Get-Service DunneTurnstile -ErrorAction SilentlyContinue)) "the service should be gone"
           Need (-not (Test-Path $exe)) "the program should be gone"
+          Need ((MachinePath) -eq $before.TrimEnd(";")) "PATH should be as before"
           exit 0

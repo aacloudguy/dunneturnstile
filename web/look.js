@@ -1,6 +1,6 @@
 // Applies the chosen look before the page is drawn. The choices stay in this browser.
 'use strict';
-const look = (() => {
+(() => {
   const root = document.documentElement;
   const dark = matchMedia('(prefers-color-scheme: dark)'), more = matchMedia('(prefers-contrast: more)');
   const names = ['text-size', 'look', 'contrast'];
@@ -15,5 +15,11 @@ const look = (() => {
   dark.addEventListener('change', apply);
   more.addEventListener('change', apply);
   apply();
-  return {names, chosen, choose(name, value) { chosen[name] = value; set(name, value); apply(); }};
+  addEventListener('DOMContentLoaded', () => { // the menus in the band, on every page
+    for (const name of names) {
+      const menu = document.getElementById(name);
+      menu.value = chosen[name];
+      menu.addEventListener('change', () => { chosen[name] = menu.value; set(name, menu.value); apply(); });
+    }
+  });
 })();

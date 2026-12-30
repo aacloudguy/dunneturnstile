@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+- Windows: setup adds the `dunneturnstile` command to PATH, and removing the program takes it out again. Terminals that were
+  open already must be opened again. On macOS and Linux the installer says so if `~/.local/bin` is not in PATH.
+- The status page has **Help**, also at `/help`: what to do when the command is not found, how to get your controls, how to
+  add another computer, an app or a browser, and what to check when one can't connect.
+- **Add a device** says what to do in the installer when other devices are not allowed yet.
+
 ## 0.2.0
 
 Locked down before the first public version. **Other devices must be added again, and apps that take turns must be

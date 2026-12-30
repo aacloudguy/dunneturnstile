@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -220,7 +221,7 @@ func TestOtherDevicesNeedTLSAndAToken(t *testing.T) {
 	if c, m := me.session().do("GET", "/status", ""); c != 200 || m["owner_controls"] != "no" || m["here"] != true {
 		t.Error("this computer needs no token to look:", c, m)
 	}
-	for _, open := range []string{"/", "/guide", "/skill", "/web/page.js"} {
+	for _, open := range []string{"/", "/help", "/guide", "/skill", "/web/page.js"} {
 		if c, _ := me.remote().do("GET", open, ""); c != 200 {
 			t.Error(open, c)
 		}
@@ -574,6 +575,35 @@ func TestGuide(t *testing.T) {
 	}
 	if !strings.Contains(get("/prompt"), "http://"+me.host+"/guide") {
 		t.Error("the rules don't say where the guide is")
+	}
+}
+
+// The status page leads to the help, every link inside it has a target, and it says what people get stuck on.
+func TestHelp(t *testing.T) {
+	s, me := testServer(t, t.TempDir(), testConfig())
+	get := func(path string) string {
+		r := httptest.NewRequest("GET", "http://"+me.host+path, nil)
+		r.RemoteAddr = me.from
+		w := httptest.NewRecorder()
+		s.routes().ServeHTTP(w, r)
+		if w.Code != 200 || !strings.HasPrefix(w.Header().Get("Content-Type"), "text/html") || w.Header().Get("Content-Security-Policy") == "" {
+			t.Error(path, w.Code, w.Header())
+		}
+		return w.Body.String()
+	}
+	page, help := get("/"), get("/help")
+	if !strings.Contains(page, `href="/help"`) {
+		t.Error("the status page has no link to the help")
+	}
+	for _, m := range regexp.MustCompile(`href="(?:/help)?#([a-z]+)"`).FindAllStringSubmatch(help+strings.ReplaceAll(page, `href="#main"`, ""), -1) {
+		if !strings.Contains(help, `id="`+m[1]+`"`) {
+			t.Error("a link to a part of the help that isn't there:", m[1])
+		}
+	}
+	for _, x := range []string{`C:\Program Files\DunneTurnstile`, "~/.local/bin", "dunneturnstile open", "dunneturnstile join", "dunneturnstile doctor"} {
+		if !strings.Contains(help, x) {
+			t.Errorf("the help lacks %q", x)
+		}
 	}
 }
 

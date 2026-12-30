@@ -27,6 +27,9 @@ memory or cores you want to share:
 On a Mac and on Windows it asks whether other devices on your home network may take turns here, such as an iPad. On Linux,
 `./install.sh --lan` says yes. Each device still needs a code from you once. `SHA256SUMS` on the same page lets you check a download.
 
+On Windows, open a new terminal after installing: those that were open don't know the `dunneturnstile` command yet. On a Mac and on Linux
+it is in `~/.local/bin`. If the command is not found, see **Help** on the status page.
+
 The installer opens the status page. `dunneturnstile open`, or the Windows tray icon, opens it with your controls; the
 plain address, http://127.0.0.1:7790, is for looking only. The page has a line to put where your sessions read their instructions,
 such as `CLAUDE.md` or `AGENTS.md`. It sends them to `/prompt`, which holds the rules, with this
@@ -155,6 +158,8 @@ working at once and its claims are taken away. A device can change only its own 
 
 To let in a device that is not on the same network, such as one on a VPN, add its address or range to `allow_from` in
 `config.json`: `"allow_from": ["100.64.0.0/10"]`.
+
+The status page has these steps under **Help**, also for a device that was not added yet.
 
 ### When a device can't connect
 

@@ -8,7 +8,9 @@ function Need($ok, $what) { if (-not $ok) { Get-Content "$env:TEMP\DunneTurnstil
 function Setup($options) { $p = Start-Process $Setup -ArgumentList (@("/S") + $options) -Wait -PassThru; Need ($p.ExitCode -eq 0) "setup $options" }
 function Who { $r = Get-NetFirewallRule -Name DunneTurnstile -ErrorAction SilentlyContinue; if ($r) { (@(($r | Get-NetFirewallAddressFilter).RemoteAddress) | Sort-Object) -join " " } }
 function Sharing { & $exe share --show --data $data }
+function OnPath { @([Environment]::GetEnvironmentVariable("Path", "Machine").Split(";") | Where-Object { $_ -eq "$env:ProgramFiles\DunneTurnstile" }).Count }
 Setup @()
+Need ((OnPath) -eq 1) "the command is in PATH"
 Need ((& $exe version) -eq "dunneturnstile $Version") "version"
 Need ((Sharing) -eq "off" -and -not (Who)) "closed at first"
 & $exe claim --key kept --work "survives an update" --minutes 15 --cpu 1 | Out-Null; Need ($LASTEXITCODE -eq 0) "claim"
@@ -84,10 +86,12 @@ Need ([bool](Get-Process dunneturnstile-tray -ErrorAction SilentlyContinue)) "th
 Setup @("/NOLAN")
 Need (-not (Get-ChildItem "$env:ProgramFiles\DunneTurnstile" -Filter "*.old-*")) "no old programs left"
 Need ((Sharing) -eq "off" -and -not (Who)) "closed again"
+Need ((OnPath) -eq 1) "in PATH once, also after updates"
 Need ((Get-ItemProperty $entry).DisplayVersion -eq $Version) "listed under Apps"
 $p = Start-Process "$env:ProgramFiles\DunneTurnstile\uninstall.exe" -ArgumentList "/S" -Wait -PassThru
 Need ($p.ExitCode -eq 0) "uninstall"
 Need (-not (Get-Service DunneTurnstile -ErrorAction SilentlyContinue)) "the service is gone"
 Need (-not (Test-Path $exe) -and -not (Test-Path $entry)) "the program is gone"
+Need ((OnPath) -eq 0) "no longer in PATH"
 Need (Test-Path "$data\config.json") "settings kept"
 exit 0

@@ -75,11 +75,16 @@ func (s *Server) handleNewCode(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !s.cfg.shared() {
-		how := "./install.sh --lan"
-		if runtime.GOOS == "windows" {
-			how = "install.ps1 -Lan"
+		how := "answer Yes when it asks about other devices"
+		switch runtime.GOOS {
+		case "linux":
+			how = "with --lan: ./install.sh --lan"
+		case "windows":
+			how += " (from the source: install.ps1 -Lan)"
+		default:
+			how += " (from the source: ./install.sh --lan)"
 		}
-		fail(w, 409, "other devices can't reach this computer's DunneTurnstile yet. Run its installer again with the option for your home network: %s", how)
+		fail(w, 409, "other devices can't reach this computer's DunneTurnstile yet. Run its installer again and %s", how)
 		return
 	}
 	n, err := rand.Int(rand.Reader, big.NewInt(1_000_000))

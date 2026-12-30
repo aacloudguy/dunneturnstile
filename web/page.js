@@ -1,9 +1,5 @@
 'use strict';
 const $ = id => document.getElementById(id);
-for (const name of look.names) {
-  $(name).value = look.chosen[name];
-  $(name).addEventListener('change', e => look.choose(name, e.target.value));
-}
 
 const clock = t => new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
 const minutes = m => m < 1 ? 'under a minute' : m < 90 ? `${Math.round(m)} min` : `${(m / 60).toFixed(1)} h`;
@@ -223,7 +219,8 @@ function draw() {
   $('ram-note').textContent = `${gb(s.ram_really_free_gb)} really free on the computer`;
   $('devices').hidden = s.owner_controls !== 'yes';
   $('locked').hidden = s.owner_controls === 'yes';
-  $('locked').textContent = s.here ? 'You are looking only. To stop, start or move jobs and to add devices, run “dunneturnstile open” on this computer, or use the tray icon: your controls need this computer’s key.'
+  $('locked-help').hidden = !s.here;
+  $('locked-text').textContent = s.here ? 'You are looking only. To stop, start or move jobs and to add devices, run “dunneturnstile open” on this computer, or use the tray icon: your controls need this computer’s key.'
     : `You are looking only${s.device ? `, as ${s.device}` : ''}: this device was added without the owner’s controls.`;
   $('notes').replaceChildren(...(s.notes || []).map(n => el('p', 'warn', n)));
   $('prompt-link').hidden = !s.here;
