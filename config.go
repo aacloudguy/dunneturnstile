@@ -113,11 +113,9 @@ func (c Config) allowed() (out []netip.Prefix, err error) {
 	return out, nil
 }
 
-// unused names the settings from before 0.2 that are still in the file and no longer do anything.
+// unused tells of a setting from before 0.2 that the owner may still count on. "token" and "owner_token" do nothing
+// either, but every device has to be added again anyway, so they are not worth a notice.
 func (c Config) unused() (out []string) {
-	if c.Token != "" || c.OwnerToken != "" {
-		out = append(out, `"token" and "owner_token" in config.json are no longer used: each device now has its own token, which it gets with a code. You can delete them.`)
-	}
 	if c.AllowOpenLAN {
 		out = append(out, `"allow_open_lan" in config.json is no longer used: other devices always need a code first. You can delete it.`)
 	}

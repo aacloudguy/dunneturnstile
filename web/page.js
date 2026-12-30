@@ -127,22 +127,84 @@ $('ask-form').addEventListener('submit', e => {
   if (asked.remove) removeDevice(asked.remove); else act(asked.id, asked.action, $('ask-note').value);
 });
 const group = code => `${code.slice(0, 4)} ${code.slice(4, 8)} ${code.slice(8)}`;
+
+// Adding a device: what to do depends on what it is, so each kind has its own steps. The commands hold the full path,
+// because the folder is often not in PATH.
+const computers = {
+  mac: {on: 'On the Mac', shell: 'open Terminal (in Applications, under Utilities)', command: '~/.local/bin/dunneturnstile'},
+  windows: {on: 'On the other computer', shell: 'open PowerShell', command: '& "C:\\Program Files\\DunneTurnstile\\dunneturnstile.exe"'},
+  linux: {on: 'On the other computer', shell: 'open a terminal', command: '~/.local/bin/dunneturnstile'},
+};
+let pairing = null, known = new Set(), drawn = '';
+function copyable(text, what) {
+  const parts = [el('p', 'field', text)];
+  if (navigator.clipboard) {
+    const b = el('button', 'quiet', 'Copy'), bar = el('div', 'bar');
+    b.type = 'button'; b.setAttribute('aria-label', `Copy ${what}`);
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { b.textContent = 'Select the line and copy it'; }
+    });
+    bar.append(b); parts.push(bar);
+  }
+  return parts;
+}
+function step(...parts) { const li = el('li'); li.append(...parts); return li; }
+function pairSteps(p, kind) {
+  const url = p.url || 'https://ADDRESS:7790', target = url.replace('https://', '').replace(/:7790$/, '');
+  const code = () => el('p', 'code', group(p.code));
+  const other = !p.url ? ' Put this computer’s address in place of ADDRESS.'
+    : p.addresses.length > 1 ? ` If it doesn’t answer, try ${p.addresses.slice(1).join(' or ')} instead of ${p.addresses[0]}.` : '';
+  const c = computers[kind];
+  if (c) {
+    const steps = [
+      step(`${c.on}, install DunneTurnstile if it isn’t there yet. It has no window to enter a code in: you do that with a command.`),
+      step(`${c.on}, ${c.shell} and run this.${other}`, ...copyable(`${c.command} join ${target}`, 'the command')),
+      step('When it asks for the code, type this:', code()),
+      step(`Put this line in the instructions of your AI sessions there, such as CLAUDE.md:`,
+        ...copyable(`Run \`${c.command} prompt --url ${url}\` and follow it before any heavy job on ${state.server}.`, 'the line for your sessions')),
+    ];
+    if (p.join) steps[2].append(el('p', 'note', 'Or, if you can paste text from here on that computer, run this instead. It holds the code already:'), ...copyable(p.join.replace(/^dunneturnstile/, () => c.command), 'the command with the code'));
+    return steps;
+  }
+  if (kind === 'app') return [
+    step('On the other device, open the app and find where it asks for a DunneTurnstile code. The app must know DunneTurnstile.'),
+    step(`If it asks for this computer’s address, enter this.${other}`, el('p', 'field', target)),
+    step('Enter the code:', code()),
+  ];
+  return [
+    step(`On the other device, open this address in the browser.${other}`, ...copyable(url, 'the address')),
+    step('The browser warns that it can’t check the certificate. Go on only if the address is exactly the one above.'),
+    step('Enter the code:', code()),
+  ];
+}
+function drawPairing() {
+  const p = pairing, kind = $('pair-kind').value;
+  if (!p) return;
+  const phase = p.added ? 'added' : Date.now() + offset > new Date(p.until) ? 'late' : 'open';
+  const now = `${p.code} ${phase} ${kind}`;
+  if (now === drawn) return; // a redraw would lose the keyboard's place
+  drawn = now;
+  $('pair-text').textContent = phase === 'added' ? `${p.added} was added. It may take turns here now.`
+    : phase === 'late' ? 'That code has expired. Click “Add a device” for a new one.'
+      : `The code works once, until ${clock(p.until)}.${p.owner ? ' That device will have your controls too.' : ''} This page tells you when the device has been added.`;
+  const steps = phase === 'open' ? pairSteps(p, kind) : phase === 'added' && computers[kind] ? pairSteps(p, kind).slice(-1) : [];
+  $('pair-steps').replaceChildren(...steps);
+  $('pair-steps').hidden = !steps.length;
+}
+$('pair-kind').addEventListener('change', drawPairing);
 $('pair').addEventListener('click', async () => {
-  let code = '', text, join = '';
+  await devices(); // so that only a device from after this counts as the new one
+  const before = known;
   try {
-    const a = await post('/owner/pair', $('pair-owner').checked ? {owner: 1} : {});
-    code = a.code; join = a.join || '';
-    text = `Enter this code on the other device. It works once, until ${clock(a.until)}.`
-      + (a.owner ? ' That device will have your controls too.' : '')
-      + (a.addresses.length ? ` If the device asks for this computer’s address: ${a.addresses.join(' or ')}.` : '')
-      + (join ? ' On another computer with the dunneturnstile command, paste the line below instead.' : '');
-  } catch (e) { text = `No code was made: ${e.message}`; }
-  $('pair-code').textContent = code && group(code);
-  $('pair-code').hidden = !code;
-  $('pair-text').textContent = text;
-  $('pair-join').textContent = join; $('pair-join').hidden = !join;
-  devices();
+    pairing = {...await post('/owner/pair', $('pair-owner').checked ? {owner: 1} : {}), before};
+    drawPairing();
+  } catch (e) {
+    pairing = null; drawn = '';
+    $('pair-text').textContent = `No code was made: ${e.message}`;
+    $('pair-steps').hidden = true;
+  }
 });
+setInterval(() => { if (pairing && !pairing.added) { devices(); drawPairing(); } }, 3000);
 
 // The devices that were added, and who was turned away: only the owner sees them.
 let listed = '';
@@ -157,6 +219,10 @@ async function devices() {
   const now = JSON.stringify(d);
   if (now === listed) return;
   listed = now;
+  const others = d.devices.filter(x => !x.local);
+  known = new Set(others.map(x => x.id));
+  const fresh = pairing && !pairing.added && others.find(x => !pairing.before.has(x.id));
+  if (fresh) { pairing.added = fresh.name; drawPairing(); }
   $('fingerprint').textContent = d.fingerprint.match(/.{4}/g).join(' ');
   $('device-list').replaceChildren(...(d.devices.length ? d.devices.map(x => {
     const li = el('li'), top = el('div', 'top'), who = el('span');

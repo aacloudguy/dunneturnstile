@@ -18,11 +18,28 @@ func sharedConfig() Config {
 	return cfg
 }
 
+func TestTheAddressToShowComesFirst(t *testing.T) {
+	all := []string{"172.20.0.1", "192.168.1.20", "192.168.56.1"}
+	for first, want := range map[string]string{
+		"192.168.1.20": "192.168.1.20 172.20.0.1 192.168.56.1", "172.20.0.1": "172.20.0.1 192.168.1.20 192.168.56.1", "203.0.113.5": "172.20.0.1 192.168.1.20 192.168.56.1",
+	} {
+		if got := strings.Join(putFirst(all, first), " "); got != want {
+			t.Errorf("%s first: %s", first, got)
+		}
+	}
+	if strings.Join(all, " ") != "172.20.0.1 192.168.1.20 192.168.56.1" {
+		t.Error("the list itself was changed")
+	}
+}
+
 func TestPairing(t *testing.T) {
 	var logged bytes.Buffer
 	log.SetOutput(&logged)
 	defer log.SetOutput(os.Stderr)
 	s, me := testServer(t, t.TempDir(), sharedConfig())
+	if code, m := me.do("GET", "/owner/devices", ""); code != 200 || m["devices"] == nil || m["refused"] == nil {
+		t.Fatal("before anyone was added or turned away, the page needs empty lists:", code, m)
+	}
 	device := me.remote()
 	newCode := func(form string) string {
 		t.Helper()
@@ -33,6 +50,9 @@ func TestPairing(t *testing.T) {
 		}
 		if join, _ := m["join"].(string); join != "" && (!strings.Contains(join, c) || !strings.Contains(join, hex.EncodeToString(s.fingerprint))) {
 			t.Fatal("the line to paste must carry the code and the whole fingerprint:", join)
+		}
+		if at, _ := m["addresses"].([]any); len(at) > 0 && m["url"] != "https://"+at[0].(string)+":7790" {
+			t.Fatal("the address to join must be the one that \"join\" keeps:", m["url"])
 		}
 		return c
 	}

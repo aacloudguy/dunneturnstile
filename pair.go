@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
 )
@@ -104,18 +105,19 @@ func (s *Server) handleNewCode(w http.ResponseWriter, r *http.Request) {
 	if owner {
 		message += " That device will have your controls too."
 	}
-	join := ""
+	join, base := "", ""
 	if len(at) > 0 {
 		message += " This computer's address: " + strings.Join(at, " or ") + "."
 		target := at[0]
 		if port != "7790" {
 			target = net.JoinHostPort(target, port)
 		}
+		base = tidyURL(target)
 		join = fmt.Sprintf("dunneturnstile join %s --code %s --fingerprint %s", target, code, hex.EncodeToString(s.fingerprint))
 		message += "\nOn another computer with the dunneturnstile command, paste this:\n  " + join
 	}
 	log.Printf("pairing: the owner made a code from %s", peer(r))
-	reply(w, 200, map[string]any{"code": code, "until": until, "addresses": at, "owner": owner, "join": join,
+	reply(w, 200, map[string]any{"code": code, "until": until, "addresses": at, "owner": owner, "join": join, "url": base,
 		"fingerprint": hex.EncodeToString(s.fingerprint), "message": message})
 }
 
@@ -177,7 +179,22 @@ func homeAddresses(listen string) []string {
 			}
 		}
 	}
+	// Virtual machines have networks of their own here. The address that leads out of this computer comes first, as the
+	// one that other devices most likely reach. Nothing is sent: "connecting" UDP only looks up the route.
+	if c, err := net.Dial("udp4", "192.0.2.1:9"); err == nil {
+		if a, ok := c.LocalAddr().(*net.UDPAddr); ok {
+			out = putFirst(out, a.IP.String())
+		}
+		c.Close()
+	}
 	return out
+}
+
+func putFirst(all []string, first string) []string {
+	if i := slices.Index(all, first); i > 0 {
+		return append([]string{first}, slices.Delete(slices.Clone(all), i, i+1)...)
+	}
+	return all
 }
 
 // changeConfig changes config.json, which must stay valid. Every other setting stays.

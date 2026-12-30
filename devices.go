@@ -88,7 +88,7 @@ func (d *doorLog) refuse(ip, why, fix string) {
 func (d *doorLog) list() []Refusal {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	out := slices.Clone(d.refused)
+	out := append([]Refusal{}, d.refused...) // never null, which the page could not read
 	slices.Reverse(out)
 	return out
 }

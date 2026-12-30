@@ -44,9 +44,12 @@
     <section id="devices" hidden>
       <h2>Other devices</h2>
       <p class="muted">Let another device of yours take turns here, such as an iPad that uses this computer’s Ollama, or another computer. <a href="/help#computer">How to add one, step by step</a></p>
+      <p class="choose"><label for="pair-kind">What do you want to add?</label>
+        <select id="pair-kind" class="quiet"><option value="mac">A Mac</option><option value="windows">A Windows computer</option><option value="linux">A Linux computer</option><option value="app">An app, such as one on an iPad</option><option value="browser">A browser on another device</option></select></p>
       <p><label><input id="pair-owner" type="checkbox"> It may use my controls too: stop, start and move jobs, and add devices</label></p>
       <div class="actions"><button class="main" id="pair" type="button">Add a device</button></div>
-      <div role="status"><p id="pair-code" class="code" hidden></p><p id="pair-text"></p><p id="pair-join" class="field mono" hidden></p></div>
+      <p id="pair-text" role="status"></p>
+      <ol id="pair-steps" class="steps" aria-label="What to do now" hidden></ol>
       <h3>Devices that may take turns here</h3>
       <div class="card"><ul id="device-list"></ul></div>
       <p class="muted">This computer’s certificate, which a device sees when it is added: <span id="fingerprint" class="mono"></span></p>

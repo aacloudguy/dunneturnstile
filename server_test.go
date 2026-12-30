@@ -549,10 +549,10 @@ func TestConfig(t *testing.T) {
 		if err != nil {
 			t.Errorf("%s: %v", good, err)
 		}
+		if told := len(cfg.unused()) > 0; told != strings.Contains(good, "open_lan") {
+			t.Errorf("%s: told that a setting does nothing now: %v", good, told)
+		}
 		if strings.Contains(good, "token") || strings.Contains(good, "open_lan") {
-			if len(cfg.unused()) == 0 {
-				t.Errorf("%s: the owner should be told that it does nothing now", good)
-			}
 		}
 	}
 }

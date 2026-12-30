@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2
+
+- **Add a device** asks what you want to add: a Mac, a Windows or Linux computer, an app or a browser. It then shows the steps
+  for just that, with commands that work without PATH, and says when the device was added.
+- `dunneturnstile join` ends with commands that work as they are shown, also in PowerShell and without PATH.
+- If this computer has several addresses, the one that leads to the network comes first, not one of a virtual machine.
+- The list of devices no longer fails on the status page when nobody was ever turned away.
+- No more notice about `token` and `owner_token` in `config.json`. They still do nothing and may stay.
+
 ## 0.2.1
 
 - Windows: setup adds the `dunneturnstile` command to PATH, and removing the program takes it out again. Terminals that were

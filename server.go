@@ -902,15 +902,24 @@ func (s *Server) promptData(r *http.Request) promptData {
 		GPU: len(gpus) > 0, GPUs: gpus, Windows: runtime.GOOS == "windows",
 		LocalFirst: s.cfg.LocalFirst, LocalStops: s.cfg.LocalStops,
 	}
-	if exe, err := os.Executable(); err == nil && d.Local { // sessions often lack the folder in their PATH
-		d.Client = exe
-		if d.Windows {
-			d.Client = `& "` + exe + `"`
-		} else if strings.ContainsAny(exe, " '\"$") {
-			d.Client = `"` + exe + `"`
-		}
+	if d.Local { // sessions often lack the folder in their PATH
+		d.Client = clientCommand()
 	}
 	return d
+}
+
+// clientCommand is how to run this program from a shell, PATH or not. On Windows it is written for PowerShell.
+func clientCommand() string {
+	exe, err := os.Executable()
+	switch {
+	case err != nil:
+		return "dunneturnstile"
+	case runtime.GOOS == "windows":
+		return `& "` + exe + `"`
+	case strings.ContainsAny(exe, " '\"$"):
+		return `"` + exe + `"`
+	}
+	return exe
 }
 
 func scheme(r *http.Request) string {

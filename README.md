@@ -142,13 +142,13 @@ as an iPad that uses this computer's Ollama:
    computers there, run `install.ps1 -From 192.0.2.10,192.0.2.11` from the source instead; later updates with the setup
    keep that. `install.ps1` itself needs `-Lan`, `-From` or `-Keep` each time, or it closes the firewall. On Linux, open TCP port 7790 yourself if
    you use a firewall.
-2. Open the status page with `dunneturnstile open` and click **Add a device**, or run `dunneturnstile pair`. You get a
+2. Open the status page with `dunneturnstile open` and choose what you want to add and click **Add a device**, or run `dunneturnstile pair`. You get a
    12-digit code that works once, for 10 minutes. Tick the box, or add `--controls`, if that device may use your controls too.
 3. On the device:
    - **An app that knows DunneTurnstile**, such as DunneLearn: enter the code in the app.
    - **Another computer with the `dunneturnstile` command**: `dunneturnstile join 192.0.2.10`, with this computer's
-     address, and enter the code. Or paste the whole line that the status page shows. From then on,
-     `DUNNETURNSTILE_URL=https://192.0.2.10:7790` is all it needs.
+     address, and enter the code. The status page shows the command with its full path, for a Mac, Windows or Linux. From then on,
+     `--url https://192.0.2.10:7790`, or `DUNNETURNSTILE_URL` with that address, is all it needs.
    - **A browser**: open `https://192.0.2.10:7790`. It warns that it can't check the certificate; see
      [SECURITY.md](SECURITY.md) before you go on. Then enter the code.
 

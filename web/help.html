@@ -68,12 +68,11 @@
     <ol>
       <li><b>On this computer, allow other devices.</b> If you did not answer Yes to that during the installation, run setup again and choose <b>Yes</b>. On Linux, run <code>./install.sh --lan</code>.</li>
       <li><b>On the other computer, install DunneTurnstile.</b> It needs the command. If nobody else uses that computer’s own cores or GPU, answer <b>No</b> to setup’s question.</li>
-      <li><b>On this computer, make a code.</b> Open the status page <a href="#controls">with your controls</a> and click <b>Add a device</b>. The code works once, for 10 minutes.</li>
-      <li><b>On the other computer, paste the line</b> that the status page shows below the code. It starts with <code>dunneturnstile join</code>. If the command is not found there, see <a href="#command">above</a>.</li>
-      <li><b>On the other computer, check it.</b> Put this computer’s address in place of 192.0.2.10:
-        <p class="field">dunneturnstile status --url https://192.0.2.10:7790</p></li>
-      <li><b>Tell the sessions there.</b> Put this line in their instructions, such as <code>CLAUDE.md</code>, with the same address:
-        <p class="field">Run "dunneturnstile prompt --url https://192.0.2.10:7790" and follow it before any heavy job on that computer.</p></li>
+      <li><b>On this computer, make a code.</b> Open the status page <a href="#controls">with your controls</a>, choose what you want to add, such as <b>A Mac</b>, and click <b>Add a device</b>. The code works once, for 10 minutes.</li>
+      <li><b>On the other computer, enter the code in a terminal.</b> DunneTurnstile has no window for it. The status page shows the exact command to run there. On a Mac it looks like this, with this computer’s address in place of 192.0.2.10:
+        <p class="field">~/.local/bin/dunneturnstile join 192.0.2.10</p>
+        It then asks for the code.</li>
+      <li><b>Tell the sessions there.</b> The status page also shows a line to put in their instructions, such as <code>CLAUDE.md</code>.</li>
     </ol>
     <p>The other computer is then listed on this status page under <b>Other devices</b>, where you can also remove it.</p>
     <p>To share out the other computer’s own cores and GPU as well, do the same steps with the two computers swapped. Each computer keeps its own line.</p>
@@ -82,9 +81,9 @@
   <section id="device">
     <h2>Add an app, a tablet or a browser</h2>
     <ol>
-      <li>Allow other devices and make a code, as in steps 1 and 3 <a href="#computer">above</a>.</li>
+      <li>Allow other devices and make a code, as in steps 1 and 3 <a href="#computer">above</a>. Choose the app or the browser there; the status page then shows what to do.</li>
       <li><b>In an app that knows DunneTurnstile</b>, enter the code in the app.</li>
-      <li><b>In a browser on another device</b>, open the address that the status page shows below the code, with <code>https://</code> before it and <code>:7790</code> after it. The browser warns that it can’t check the certificate. Go on only if the address is right, then enter the code.</li>
+      <li><b>In a browser on another device</b>, open the address that the status page shows. The browser warns that it can’t check the certificate. Go on only if the address is right, then enter the code.</li>
     </ol>
     <p>Tick <b>It may use my controls too</b> before you make the code only if that device may stop and start jobs.</p>
   </section>

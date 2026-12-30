@@ -211,8 +211,8 @@ func join(address, code, fingerprint, name string) error {
 		fmt.Println("It has the owner's controls there too.")
 	}
 	fmt.Printf("Its certificate's fingerprint, which \"dunneturnstile fingerprint\" shows there too:\n  %s\n", hex.EncodeToString(seen))
-	fmt.Printf("To use it:  DUNNETURNSTILE_URL=%s dunneturnstile status\n", c.base)
-	fmt.Printf("For your AI sessions' instructions:\n  Run \"DUNNETURNSTILE_URL=%s dunneturnstile prompt\" and follow it before any heavy job on %s.\n", c.base, a.Server)
+	fmt.Printf("To see whose turn it is there:\n  %s status --url %s\n", clientCommand(), c.base)
+	fmt.Printf("For your AI sessions' instructions:\n  Run `%s prompt --url %s` and follow it before any heavy job on %s.\n", clientCommand(), c.base, a.Server)
 	return nil
 }
 
