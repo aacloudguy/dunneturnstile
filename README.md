@@ -12,7 +12,7 @@ with any agent, script or person that can run a command. It is not related to Cl
 > **It is made for one owner:** one person's sessions, on that person's computers, on a local network. It needs no
 > internet connection and answers nobody beyond that network. [SECURITY.md](SECURITY.md) says what it keeps out and how.
 >
-> **Version 0.1 is an early version.** It relies on cooperation: it can't see or stop a job that never asked.
+> **Version 0.2 is an early version.** It relies on cooperation: it can't see or stop a job that never asked.
 
 ## Install
 
